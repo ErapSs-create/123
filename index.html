@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Я люблю тебя Ариша ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #1a0030 0%, #080010 50%, #0a0018 100%);
+            font-family: 'Playfair Display', serif;
+            overflow-x: hidden;
+            color: white;
+            cursor: none;
+        }
+
+        /* Custom cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        /* Starfield canvas */
+        #stars-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Particle canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Floating hearts layer */
+        #hearts-layer {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            animation: floatUp linear forwards;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0%   { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+            5%   { opacity: 1; }
+            90%  { opacity: 0.6; }
+            100% { transform: translateY(-110vh) rotate(30deg) scale(1.3); opacity: 0; }
+        }
+
+        /* Main layout */
+        .page {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px 80px;
+            gap: 0;
+        }
+
+        /* Top badge */
+        .badge {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.65rem, 1.8vw, 0.85rem);
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: rgba(255, 200, 230, 0.7);
+            padding: 10px 28px;
+            border: 1px solid rgba(255, 105, 180, 0.35);
+            border-radius: 100px;
+            background: rgba(255, 20, 147, 0.08);
+            backdrop-filter: blur(10px);
+            animation: badgePulse 4s ease-in-out infinite, fadeDown 1s ease-out both;
+            margin-bottom: 40px;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(255,20,147,0.2); border-color: rgba(255,105,180,0.3); }
+            50%       { box-shadow: 0 0 35px rgba(255,20,147,0.5); border-color: rgba(255,105,180,0.7); }
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Main title */
+        .main-title {
+            font-size: clamp(2.8rem, 9vw, 7rem);
+            text-align: center;
+            line-height: 1.1;
+            margin-bottom: 50px;
+            animation: titleReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both, titleFloat 5s ease-in-out 1.4s infinite;
+            background: linear-gradient(135deg, #ff8cc8 0%, #ff1493 30%, #ff69b4 60%, #ffd700 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 40px rgba(255,20,147,0.7));
+            animation: titleReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both,
+                       titleFloat 5s ease-in-out 1.4s infinite,
+                       gradientShift 6s ease-in-out infinite;
+        }
+
+        @keyframes titleReveal {
+            from { opacity: 0; transform: scale(0.7) translateY(40px); filter: drop-shadow(0 0 0px rgba(255,20,147,0)); }
+            to   { opacity: 1; transform: scale(1) translateY(0);      filter: drop-shadow(0 0 40px rgba(255,20,147,0.7)); }
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50%       { transform: translateY(-12px) scale(1.01); }
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; filter: drop-shadow(0 0 30px rgba(255,20,147,0.6)); }
+            50%       { background-position: 100% 50%; filter: drop-shadow(0 0 60px rgba(255,20,147,1)); }
+        }
+
+        /* Photo wrapper */
+        .photo-wrapper {
+            position: relative;
+            animation: photoReveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+            margin-bottom: 50px;
+        }
+
+        @keyframes photoReveal {
+            from { opacity: 0; transform: scale(0.6) rotate(-8deg); }
+            to   { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        /* Rotating gradient border */
+        .photo-ring {
+            position: relative;
+            width: min(360px, 88vw);
+            padding: 5px;
+            border-radius: 32px;
+            background: linear-gradient(var(--angle, 0deg), #ff1493, #ffd700, #9400d3, #ff69b4, #ff1493);
+            animation: rotateBorder 4s linear infinite;
+            box-shadow:
+                0 0 50px rgba(255,20,147,0.5),
+                0 0 100px rgba(255,20,147,0.25),
+                0 30px 80px rgba(0,0,0,0.7);
+        }
+
+        @property --angle {
+            syntax: '<angle>';
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        @keyframes rotateBorder {
+            to { --angle: 360deg; }
+        }
+
+        /* Fallback for browsers without @property */
+        @supports not (background: linear-gradient(var(--angle, 0deg), red, blue)) {
+            .photo-ring {
+                background: linear-gradient(135deg, #ff1493, #ffd700, #9400d3, #ff69b4);
+                animation: rotateBorderFallback 4s linear infinite;
+            }
+            @keyframes rotateBorderFallback {
+                0%   { background: linear-gradient(0deg,   #ff1493, #ffd700, #9400d3, #ff69b4); }
+                25%  { background: linear-gradient(90deg,  #ffd700, #9400d3, #ff69b4, #ff1493); }
+                50%  { background: linear-gradient(180deg, #9400d3, #ff69b4, #ff1493, #ffd700); }
+                75%  { background: linear-gradient(270deg, #ff69b4, #ff1493, #ffd700, #9400d3); }
+                100% { background: linear-gradient(360deg, #ff1493, #ffd700, #9400d3, #ff69b4); }
+            }
+        }
+
+        .photo-inner {
+            border-radius: 28px;
+            overflow: hidden;
+            position: relative;
+            background: #000;
+        }
+
+        .photo-inner img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transform-origin: center;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .photo-wrapper:hover .photo-inner img {
+            transform: scale(1.04);
+        }
+
+        /* Shimmer overlay on photo */
+        .photo-shimmer {
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+            animation: shimmer 4s ease-in-out infinite 2s;
+            border-radius: 28px;
+            pointer-events: none;
+        }
+
+        @keyframes shimmer {
+            0%   { left: -100%; }
+            40%, 100% { left: 150%; }
+        }
+
+        /* Corner accents */
+        .corner {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+        }
+
+        .corner::before, .corner::after {
+            content: '';
+            position: absolute;
+            background: #ffd700;
+            border-radius: 2px;
+        }
+
+        .corner-tl { top: -2px; left: -2px; }
+        .corner-tl::before { width: 3px; height: 100%; top: 0; left: 0; }
+        .corner-tl::after  { width: 100%; height: 3px; top: 0; left: 0; }
+
+        .corner-tr { top: -2px; right: -2px; }
+        .corner-tr::before { width: 3px; height: 100%; top: 0; right: 0; }
+        .corner-tr::after  { width: 100%; height: 3px; top: 0; right: 0; }
+
+        .corner-bl { bottom: -2px; left: -2px; }
+        .corner-bl::before { width: 3px; height: 100%; bottom: 0; left: 0; }
+        .corner-bl::after  { width: 100%; height: 3px; bottom: 0; left: 0; }
+
+        .corner-br { bottom: -2px; right: -2px; }
+        .corner-br::before { width: 3px; height: 100%; bottom: 0; right: 0; }
+        .corner-br::after  { width: 100%; height: 3px; bottom: 0; right: 0; }
+
+        /* Orbiting sparkles around photo */
+        .orbit {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: min(440px, 100vw);
+            height: min(440px, 100vw);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .orbit-dot {
+            position: absolute;
+            font-size: 18px;
+            animation: orbitAnim linear infinite;
+            transform-origin: min(220px, 50vw) min(220px, 50vw);
+        }
+
+        @keyframes orbitAnim {
+            from { transform: rotate(0deg) translateX(0); }
+            to   { transform: rotate(360deg) translateX(0); }
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 35px;
+            animation: fadeInUp 1s ease-out 0.8s both;
+        }
+
+        .divider-line {
+            width: 80px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,105,180,0.6));
+        }
+
+        .divider-line.right {
+            background: linear-gradient(90deg, rgba(255,105,180,0.6), transparent);
+        }
+
+        .divider-icon {
+            font-size: 1.3rem;
+            animation: heartBeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            25%       { transform: scale(1.25); }
+            50%       { transform: scale(1); }
+            75%       { transform: scale(1.15); }
+        }
+
+        /* Poem / message */
+        .message-card {
+            max-width: 500px;
+            text-align: center;
+            padding: 30px 40px;
+            background: rgba(255,20,147,0.06);
+            border: 1px solid rgba(255,105,180,0.2);
+            border-radius: 24px;
+            backdrop-filter: blur(12px);
+            animation: fadeInUp 1s ease-out 1s both, cardGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes cardGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,20,147,0.1); }
+            50%       { box-shadow: 0 0 50px rgba(255,20,147,0.25), 0 0 100px rgba(255,20,147,0.1); }
+        }
+
+        .message-card p {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            color: rgba(255, 210, 230, 0.9);
+            line-height: 1.9;
+            font-style: italic;
+        }
+
+        /* Bottom label */
+        .forever {
+            margin-top: 45px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: rgba(255, 180, 210, 0.5);
+            animation: fadeInUp 1s ease-out 1.2s both, foreverPulse 5s ease-in-out infinite;
+        }
+
+        @keyframes foreverPulse {
+            0%, 100% { opacity: 0.4; letter-spacing: 8px; }
+            50%       { opacity: 0.8; letter-spacing: 10px; }
+        }
+
+        /* Click sparkles */
+        .click-sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99998;
+            font-size: 22px;
+            animation: clickPop 0.9s ease-out forwards;
+        }
+
+        @keyframes clickPop {
+            0%   { opacity: 1; transform: scale(0) rotate(0deg) translate(0, 0); }
+            60%  { opacity: 1; }
+            100% { opacity: 0; transform: scale(1.4) rotate(var(--r)) translate(var(--tx), var(--ty)); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor">💖</div>
+
+<canvas id="stars-canvas"></canvas>
+<canvas id="particle-canvas"></canvas>
+<div id="hearts-layer"></div>
+
+<div class="page">
+
+    <div class="badge">✨ &nbsp; Специально для тебя &nbsp; ✨</div>
+
+    <h1 class="main-title">Я люблю тебя<br>Ариша!</h1>
+
+    <div class="photo-wrapper">
+        <div class="photo-ring">
+            <div class="photo-inner">
+                <img src="photo.jpg" alt="Ариша" />
+                <div class="photo-shimmer"></div>
+            </div>
+        </div>
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+        <div class="orbit" id="orbit"></div>
+    </div>
+
+    <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-icon">❤️</div>
+        <div class="divider-line right"></div>
+    </div>
+
+    <div class="message-card">
+        <p>Ты самая красивая, самая яркая,<br>
+        самая особенная в моей жизни.<br>
+        С тобой каждый день — праздник. 💕</p>
+    </div>
+
+    <div class="forever">❤ &nbsp; Навсегда &nbsp; ❤</div>
+
+</div>
+
+<script>
+    /* ── Custom cursor ── */
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top  = e.clientY + 'px';
+    });
+
+    /* ── Stars canvas ── */
+    const starsCanvas = document.getElementById('stars-canvas');
+    const sc = starsCanvas.getContext('2d');
+    starsCanvas.width  = window.innerWidth;
+    starsCanvas.height = window.innerHeight;
+
+    const stars = Array.from({length: 120}, () => ({
+        x: Math.random() * starsCanvas.width,
+        y: Math.random() * starsCanvas.height,
+        r: Math.random() * 1.8 + 0.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.8 + 0.3
+    }));
+
+    function drawStars(t) {
+        sc.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+        stars.forEach(s => {
+            const a = 0.3 + 0.7 * Math.abs(Math.sin(t * s.speed * 0.001 + s.phase));
+            sc.beginPath();
+            sc.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            sc.fillStyle = `rgba(255,220,240,${a})`;
+            sc.fill();
+        });
+        requestAnimationFrame(drawStars);
+    }
+    requestAnimationFrame(drawStars);
+
+    /* ── Particle canvas (connected network) ── */
+    const pCanvas = document.getElementById('particle-canvas');
+    const pc = pCanvas.getContext('2d');
+    pCanvas.width  = window.innerWidth;
+    pCanvas.height = window.innerHeight;
+
+    const particles = Array.from({length: 55}, () => ({
+        x: Math.random() * pCanvas.width,
+        y: Math.random() * pCanvas.height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        r: Math.random() * 2.5 + 0.8,
+        hue: Math.random() * 60 + 300  // pink-purple range
+    }));
+
+    function animParticles(t) {
+        pc.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0) p.x = pCanvas.width;
+            if (p.x > pCanvas.width) p.x = 0;
+            if (p.y < 0) p.y = pCanvas.height;
+            if (p.y > pCanvas.height) p.y = 0;
+
+            const a = 0.4 + 0.4 * Math.sin(t * 0.001 + p.x * 0.01);
+            pc.beginPath();
+            pc.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            pc.fillStyle = `hsla(${p.hue},100%,75%,${a})`;
+            pc.fill();
+        });
+
+        // Connections
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const d = Math.sqrt(dx*dx + dy*dy);
+                if (d < 90) {
+                    pc.beginPath();
+                    pc.moveTo(particles[i].x, particles[i].y);
+                    pc.lineTo(particles[j].x, particles[j].y);
+                    pc.strokeStyle = `rgba(255,105,180,${0.15 * (1 - d/90)})`;
+                    pc.lineWidth = 1;
+                    pc.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(animParticles);
+    }
+    requestAnimationFrame(animParticles);
+
+    /* ── Floating hearts ── */
+    const layer = document.getElementById('hearts-layer');
+    const emojis = ['❤️','💕','💖','💗','💝','💞','🌸','✨','💫','🌟'];
+
+    function spawnHeart() {
+        const el = document.createElement('div');
+        el.className = 'floating-heart';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left     = Math.random() * 100 + 'vw';
+        el.style.fontSize = (Math.random() * 18 + 12) + 'px';
+        const dur = Math.random() * 5 + 7;
+        el.style.animationDuration = dur + 's';
+        el.style.animationDelay   = (Math.random() * 1.5) + 's';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), (dur + 2) * 1000);
+    }
+
+    setInterval(spawnHeart, 500);
+    for (let i = 0; i < 8; i++) setTimeout(spawnHeart, i * 200);
+
+    /* ── Orbiting dots around photo ── */
+    const orbitEl = document.getElementById('orbit');
+    const orbitEmojis = ['✨','💖','🌸','💫','⭐','💕'];
+    orbitEmojis.forEach((e, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'orbit-dot';
+        dot.textContent = e;
+        const radius = Math.min(220, window.innerWidth * 0.5);
+        const angle  = (i / orbitEmojis.length) * 360;
+        const dur    = 8 + i * 1.5;
+        dot.style.animation = `orbitAnim ${dur}s linear infinite`;
+        dot.style.animationDelay = (-dur * i / orbitEmojis.length) + 's';
+        // Position on circle
+        const rad = angle * Math.PI / 180;
+        dot.style.left = (radius + radius * Math.cos(rad) - 12) + 'px';
+        dot.style.top  = (radius + radius * Math.sin(rad) - 12) + 'px';
+        dot.style.transformOrigin = (radius - (radius * Math.cos(rad) - 12) + 12) + 'px '
+                                  + (radius - (radius * Math.sin(rad) - 12) + 12) + 'px';
+        orbitEl.appendChild(dot);
+    });
+
+    /* ── Click sparkles ── */
+    document.addEventListener('click', e => {
+        const count = 7;
+        for (let i = 0; i < count; i++) {
+            const el = document.createElement('div');
+            el.className = 'click-sparkle';
+            el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            const angle = (i / count) * 360;
+            const dist  = 60 + Math.random() * 40;
+            const tx = Math.cos(angle * Math.PI / 180) * dist + 'px';
+            const ty = Math.sin(angle * Math.PI / 180) * dist + 'px';
+            el.style.setProperty('--r', (angle + 90) + 'deg');
+            el.style.setProperty('--tx', tx);
+            el.style.setProperty('--ty', ty);
+            el.style.left = e.clientX + 'px';
+            el.style.top  = e.clientY + 'px';
+            el.style.fontSize = (14 + Math.random() * 14) + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 900);
+        }
+    });
+
+    /* ── Resize ── */
+    window.addEventListener('resize', () => {
+        starsCanvas.width  = pCanvas.width  = window.innerWidth;
+        starsCanvas.height = pCanvas.height = window.innerHeight;
+    });
+</script>
+</body>
+</html>
